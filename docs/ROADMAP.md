@@ -13,11 +13,11 @@ Cada etapa tem uma **❓ pergunta-chave**: se você consegue respondê-la com as
 
 - [ ] **0.1** Entender a estrutura gerada pelo Initializr (o que é cada pasta e arquivo)
   - ❓ Para que servem o `pom.xml`, o `mvnw` e as pastas `src/main` e `src/test`?
-- [ ] **0.2** Configurar banco (H2 em memória para começar; PostgreSQL depois)
+- [x] **0.2** Configurar banco (H2 em memória para começar; PostgreSQL depois)
   - ❓ Por que começar com H2 e não com PostgreSQL? O que se perde com isso?
-- [ ] **0.3** Subir a aplicação e acessar o console do H2
+- [x] **0.3** Subir a aplicação e acessar o console do H2
   - ❓ O que o Spring Boot configurou sozinho só porque o H2 está no classpath?
-- [ ] **0.4** Definir a organização de pacotes (por camada ou por feature e por quê)
+- [x] **0.4** Definir a organização de pacotes (por camada ou por feature e por quê)
   - ❓ Quais as vantagens de organizar por feature quando o projeto cresce (e na migração para microsserviços)?
 
 ## Módulo 1 — Produtos (CRUD básico, camada por camada)
