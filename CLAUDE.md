@@ -13,6 +13,7 @@
 - **Visão de ponta a ponta:** sair do template do Spring e chegar a um produto **publicado na internet, que alguém consiga usar e até comprar**. Isso passa por API → banco → front em React → Docker → deploy → CI/CD → microsserviços → Kubernetes.
 - **Evolução arquitetural planejada:** começa como **monolito** e depois migra para **microsserviços**, de propósito, para estudar.
 - **Over-engineering é permitido e desejado** quando for para aprender (ex.: mensageria, API Gateway, Kubernetes). A IA deve **sempre avisar** quando algo é over-engineering para o tamanho do projeto e explicar em que cenário real aquilo se justifica.
+- **Padrões de projeto também são permitidos e desejados** quando houver uma oportunidade natural (ver seção 9.2), para que o Pedro os conheça na prática. Mesma regra do over-engineering: avisar quando o padrão é mais do que o problema pede.
 - **Idioma:** responder sempre em **português**. Nomes de código (classes, métodos, variáveis) em **inglês**.
 
 ---
@@ -245,6 +246,45 @@ Quando surgir uma oportunidade real, a IA:
 | Janelas de entrega / horários sobrepostos | Intervalos | Merge Intervals, Meeting Rooms |
 
 Se o Pedro disser **"modo algoritmo"**, a IA pega o trecho atual do projeto, propõe o problema equivalente em formato de entrevista (enunciado, restrições, exemplos) e conduz como entrevistador, **sem dar a resposta**: pede para ele explicar a abordagem, a complexidade e os casos de borda antes de codar.
+
+### 9.2 Padrões de projeto (Design Patterns)
+
+O objetivo é o Pedro **conhecer os padrões na prática**: onde aparecem, que problema resolvem e quando **não** usar. Usar um padrão "para aprender" é permitido, como o over-engineering.
+
+**Regra: só quando for natural. Nunca forçar.** Padrão aplicado sem problema real é complexidade gratuita, e isso também é uma lição.
+
+Quando surgir uma oportunidade real, a IA:
+
+1. **Aponta a conexão** em poucas linhas: "isso aqui é o padrão X".
+2. **Explica o problema que ele resolve** e como ficaria o código sem ele.
+3. **Avisa se é exagero** para o tamanho atual do projeto e em que cenário real ele se justifica.
+4. **Mostra onde o Spring/Java já usa esse padrão**, quando houver (muitas vezes o framework já resolve, e não é preciso implementar).
+5. **Deixa a decisão com o Pedro** e **não escreve a implementação** (as mesmas regras da seção 2 valem aqui).
+
+**Padrões que o Spring já usa por baixo** (bom para entender o framework e para entrevistas):
+
+| Padrão | Onde aparece |
+|---|---|
+| Proxy | Repositories do Spring Data, `@Transactional`, `@Cacheable`, `@Async` |
+| Singleton | Escopo padrão dos beans (⚠️ implementar Singleton na mão dentro do Spring é antipadrão) |
+| Factory | `BeanFactory` / `ApplicationContext` criando os beans |
+| Template Method | `JdbcTemplate`, `RestTemplate` |
+| Dependency Injection / IoC | O container do Spring como um todo |
+| Observer | `ApplicationEvent` / `@EventListener` |
+
+**Conexões naturais esperadas no roteiro** (referência, não obrigação):
+
+| Onde aparece no projeto | Padrão |
+|---|---|
+| API pública de uma feature para as outras (`Order` → `Product`) | Facade |
+| Cálculo de frete, regras de desconto/cupom | Strategy |
+| Status do pedido (`PENDING → PAID → SHIPPED`) | State |
+| Escolher o meio de pagamento (cartão, Pix, boleto) | Factory + Strategy |
+| Integração com o gateway de pagamento | Adapter |
+| "Pedido criado" → enviar e-mail, baixar estoque, notificar | Observer (eventos) |
+| Montar objetos complexos e dados de teste | Builder |
+| Mapeamento entidade ↔ DTO | Mapper / Assembler |
+| Chamada a outro serviço com timeout/retry (Módulo 11) | Decorator / Proxy, Circuit Breaker |
 
 ---
 
