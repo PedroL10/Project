@@ -11,7 +11,7 @@ Cada etapa tem uma **❓ pergunta-chave**: se você consegue respondê-la com as
 
 ## Módulo 0 — Preparação
 
-- [ ] **0.1** Entender a estrutura gerada pelo Initializr (o que é cada pasta e arquivo)
+- [x] **0.1** Entender a estrutura gerada pelo Initializr (o que é cada pasta e arquivo)
   - ❓ Para que servem o `pom.xml`, o `mvnw` e as pastas `src/main` e `src/test`?
 - [x] **0.2** Configurar banco (H2 em memória para começar; PostgreSQL depois)
   - ❓ Por que começar com H2 e não com PostgreSQL? O que se perde com isso?
