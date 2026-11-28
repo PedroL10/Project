@@ -24,7 +24,7 @@ Cada etapa tem uma **❓ pergunta-chave**: se você consegue respondê-la com as
 
 - [x] **1.1** **Entity** `Product` (id, name, description, price, stock): JPA e mapeamento objeto-relacional
   - ❓ Por que usar `BigDecimal` e não `double` para preço?
-- [ ] **1.2** **Repository** `ProductRepository`: o que o Spring gera sozinho e por quê
+- [x] **1.2** **Repository** `ProductRepository`: o que o Spring gera sozinho e por quê
   - ❓ Quais métodos você ganha de graça ao estender `JpaRepository`?
 - [ ] **1.3** **Service** `ProductService`: por que a regra de negócio não fica no controller
   - ❓ Se amanhã a mesma regra precisar rodar num consumidor de fila, onde ela deveria estar?
@@ -216,8 +216,8 @@ Cada etapa tem uma **❓ pergunta-chave**: se você consegue respondê-la com as
 
 > Atualizar ao fim de cada sessão de estudo.
 
-- **Etapa atual:** 1.2
-- **Última sessão:** 2026-11-28 — Módulo 0 concluído; etapa 1.1 (Entity `Product`) concluída, com aprendizado em `docs/aprendizados/01-1-entity-product.md`
+- **Etapa atual:** 1.3
+- **Última sessão:** 2026-11-28 — Módulo 0 concluído; etapas 1.1 (Entity `Product`) e 1.2 (`ProductRepository`) concluídas, com aprendizados em `docs/aprendizados/`
 - **Dúvidas pendentes / pontos para retomar:**
   - Fronteiras entre features (`Order` → `Product` pela API pública, não pelo repository): retomar quando o `Order` for criado (Módulo 3)
   - Bean Validation está na entidade: rever na etapa 1.7 para não duplicar regras com o DTO
