@@ -22,7 +22,7 @@ Cada etapa tem uma **❓ pergunta-chave**: se você consegue respondê-la com as
 
 ## Módulo 1 — Produtos (CRUD básico, camada por camada)
 
-- [ ] **1.1** **Entity** `Product` (id, name, description, price, stock): JPA e mapeamento objeto-relacional
+- [x] **1.1** **Entity** `Product` (id, name, description, price, stock): JPA e mapeamento objeto-relacional
   - ❓ Por que usar `BigDecimal` e não `double` para preço?
 - [ ] **1.2** **Repository** `ProductRepository`: o que o Spring gera sozinho e por quê
   - ❓ Quais métodos você ganha de graça ao estender `JpaRepository`?
@@ -216,6 +216,9 @@ Cada etapa tem uma **❓ pergunta-chave**: se você consegue respondê-la com as
 
 > Atualizar ao fim de cada sessão de estudo.
 
-- **Etapa atual:** 0.1
-- **Última sessão:** —
-- **Dúvidas pendentes:** —
+- **Etapa atual:** 1.2
+- **Última sessão:** 2026-11-28 — Módulo 0 concluído; etapa 1.1 (Entity `Product`) concluída, com aprendizado em `docs/aprendizados/01-1-entity-product.md`
+- **Dúvidas pendentes / pontos para retomar:**
+  - Fronteiras entre features (`Order` → `Product` pela API pública, não pelo repository): retomar quando o `Order` for criado (Módulo 3)
+  - Bean Validation está na entidade: rever na etapa 1.7 para não duplicar regras com o DTO
+  - O `CHECK` de estoque é gerado pelo Hibernate: levar para a migration na etapa 4.4 (Flyway)
