@@ -24,7 +24,13 @@ public class ProductService {
         return productRepository.findById(id).orElseThrow(() -> new NoSuchElementException("Product not found with ID: " + id));
     }
 
-    public Product create(Product product) {
+    public Product create(Product product) {          
+
+            if (product.getId() != null) {
+                throw new IllegalArgumentException("ID already in use: ");
+            }
+
+
         return productRepository.save(product);
     }
 
