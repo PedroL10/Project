@@ -1,0 +1,655 @@
+{
+  "info": {
+    "name": "E-commerce API - Products (etapa 1.5)",
+    "description": "Casos de teste manuais dos endpoints de produtos.\n\nCada requisição tem um teste com o status ESPERADO HOJE (antes das etapas 1.7, 1.8 e 1.9). A descrição de cada uma mostra o status IDEAL e a etapa que vai corrigir.\n\nRode na ordem (Collection Runner), com a aplicação no ar e o banco recém-criado.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8080" },
+    { "key": "productId", "value": "1" },
+    { "key": "missingId", "value": "99999" },
+    { "key": "idemId1", "value": "" },
+    { "key": "idemId2", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "1. Caminho feliz",
+      "item": [
+        {
+          "name": "1.1 GET /products - listar todos",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Retorna uma lista', () => pm.expect(pm.response.json()).to.be.an('array'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/products",
+            "description": "Ideal: 200 com paginação (etapa 1.10)."
+          }
+        },
+        {
+          "name": "1.2 POST /products - criar produto válido",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200 (hoje)', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test('Retorna o id gerado', () => pm.expect(body.id).to.be.a('number'));",
+                  "pm.collectionVariables.set('productId', body.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Nintendo Switch\",\n  \"description\": \"Console portátil\",\n  \"price\": 2500.00,\n  \"stock\": 20\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/products",
+            "description": "Salva o id criado na variável {{productId}}, usada nas próximas requisições.\nIdeal: 201 Created + header Location (etapa 1.9)."
+          }
+        },
+        {
+          "name": "1.3 GET /products/{id} - buscar o produto criado",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Retorna o produto certo', () => pm.expect(pm.response.json().id).to.eql(Number(pm.collectionVariables.get('productId'))));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/products/{{productId}}"
+          }
+        },
+        {
+          "name": "1.4 PUT /products/{id} - atualizar o produto criado",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test('Mantém o mesmo id', () => pm.expect(body.id).to.eql(Number(pm.collectionVariables.get('productId'))));",
+                  "pm.test('Nome atualizado', () => pm.expect(body.name).to.eql('Nintendo Switch OLED'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Nintendo Switch OLED\",\n  \"description\": \"Console portátil com tela OLED\",\n  \"price\": 2900.00,\n  \"stock\": 15\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/products/{{productId}}",
+            "description": "PUT substitui todos os campos editáveis."
+          }
+        },
+        {
+          "name": "1.5 DELETE /products/{id} - excluir o produto criado",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200 (hoje)', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/products/{{productId}}",
+            "description": "Ideal: 204 No Content (etapa 1.9)."
+          }
+        },
+        {
+          "name": "1.6 GET /products/{id} - confirmar que foi excluído",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 500 (hoje)', () => pm.response.to.have.status(500));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/products/{{productId}}",
+            "description": "O produto não existe mais.\nIdeal: 404 Not Found (etapa 1.8)."
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Recurso inexistente",
+      "item": [
+        {
+          "name": "2.1 GET /products/{missingId}",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 500 (hoje)', () => pm.response.to.have.status(500));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/products/{{missingId}}",
+            "description": "NoSuchElementException no service.\nIdeal: 404 + corpo padronizado (etapa 1.8)."
+          }
+        },
+        {
+          "name": "2.2 PUT /products/{missingId}",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 500 (hoje)', () => pm.response.to.have.status(500));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Produto fantasma\",\n  \"description\": \"Não existe\",\n  \"price\": 100.00,\n  \"stock\": 1\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/products/{{missingId}}",
+            "description": "O update não pode criar um produto novo.\nIdeal: 404 (etapa 1.8)."
+          }
+        },
+        {
+          "name": "2.3 DELETE /products/{missingId}",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 500 (hoje)', () => pm.response.to.have.status(500));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/products/{{missingId}}",
+            "description": "Ideal: 404 (etapa 1.8)."
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Dados inválidos no corpo",
+      "item": [
+        {
+          "name": "3.1 POST com id no corpo (mass assignment)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 500 (hoje)', () => pm.response.to.have.status(500));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id\": 1,\n  \"name\": \"Xbox Series X\",\n  \"description\": \"Tentando sobrescrever o produto 1\",\n  \"price\": 4500.00,\n  \"stock\": 5\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/products",
+            "description": "Barrado pela defesa no service (IllegalArgumentException).\nIdeal: 400 (etapas 1.6 e 1.8). Confira com um GET que o produto 1 continua intacto."
+          }
+        },
+        {
+          "name": "3.2 POST sem name",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 500 (hoje)', () => pm.response.to.have.status(500));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"description\": \"Sem nome\",\n  \"price\": 100.00,\n  \"stock\": 1\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/products",
+            "description": "ConstraintViolationException (@NotBlank).\nIdeal: 400 dizendo qual campo falhou (etapa 1.7)."
+          }
+        },
+        {
+          "name": "3.3 POST com price 0",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 500 (hoje)', () => pm.response.to.have.status(500));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Produto grátis\",\n  \"description\": \"Preço zero\",\n  \"price\": 0,\n  \"stock\": 1\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/products",
+            "description": "@DecimalMin(\"0.01\").\nIdeal: 400 (etapa 1.7)."
+          }
+        },
+        {
+          "name": "3.4 POST com stock -5",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 500 (hoje)', () => pm.response.to.have.status(500));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Estoque negativo\",\n  \"description\": \"Stock -5\",\n  \"price\": 100.00,\n  \"stock\": -5\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/products",
+            "description": "@PositiveOrZero barra ANTES do CHECK do banco. Confira no log qual exceção aparece.\nIdeal: 400 (etapa 1.7)."
+          }
+        },
+        {
+          "name": "3.5 POST com name de 2 letras",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 500 (hoje)', () => pm.response.to.have.status(500));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"TV\",\n  \"description\": \"Nome curto demais\",\n  \"price\": 1500.00,\n  \"stock\": 3\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/products",
+            "description": "@Size(min = 3).\nIdeal: 400 (etapa 1.7)."
+          }
+        },
+        {
+          "name": "3.6 POST com price com 3 casas decimais",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 500 (hoje)', () => pm.response.to.have.status(500));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Preço quebrado\",\n  \"description\": \"10.999\",\n  \"price\": 10.999,\n  \"stock\": 1\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/products",
+            "description": "@Digits(fraction = 2): rejeita em vez de arredondar em silêncio.\nIdeal: 400 (etapa 1.7)."
+          }
+        },
+        {
+          "name": "3.7 POST com JSON malformado",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 400', () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"JSON quebrado\",\n  \"price\": 100.00,\n  \"stock\": 1,\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/products",
+            "description": "Vírgula sobrando. O Spring já trata (HttpMessageNotReadableException)."
+          }
+        },
+        {
+          "name": "3.8 POST com price como texto",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 400', () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Preço em texto\",\n  \"price\": \"abc\",\n  \"stock\": 1\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/products",
+            "description": "O Jackson não converte \"abc\" em BigDecimal. O Spring já trata."
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Erros na URL e no protocolo",
+      "item": [
+        {
+          "name": "4.1 GET /products/abc - id não numérico",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 400', () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/products/abc",
+            "description": "\"abc\" não vira Long (MethodArgumentTypeMismatchException)."
+          }
+        },
+        {
+          "name": "4.2 GET /produtos - caminho inexistente",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 404', () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/produtos",
+            "description": "Nenhum controller mapeia esse caminho."
+          }
+        },
+        {
+          "name": "4.3 DELETE /products - sem id",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 405', () => pm.response.to.have.status(405));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/products",
+            "description": "O caminho existe, mas não aceita DELETE (só GET e POST). Repare no header Allow da resposta."
+          }
+        },
+        {
+          "name": "4.4 POST com Content-Type text/plain",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 415', () => pm.response.to.have.status(415));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "text/plain" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "name=PS5&price=4000"
+            },
+            "url": "{{baseUrl}}/products",
+            "description": "O endpoint só aceita JSON (Unsupported Media Type)."
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. Idempotência",
+      "item": [
+        {
+          "name": "5.1 POST (1/2) - criar",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200 (hoje)', () => pm.response.to.have.status(200));",
+                  "pm.collectionVariables.set('idemId1', pm.response.json().id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Teclado Mecânico\",\n  \"description\": \"Teste de idempotência\",\n  \"price\": 350.00,\n  \"stock\": 30\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/products"
+          }
+        },
+        {
+          "name": "5.2 POST (2/2) - mesma requisição",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200 (hoje)', () => pm.response.to.have.status(200));",
+                  "const id2 = pm.response.json().id;",
+                  "pm.collectionVariables.set('idemId2', id2);",
+                  "pm.test('POST NÃO é idempotente: criou outro produto', () => pm.expect(id2).to.not.eql(Number(pm.collectionVariables.get('idemId1'))));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Teclado Mecânico\",\n  \"description\": \"Teste de idempotência\",\n  \"price\": 350.00,\n  \"stock\": 30\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/products"
+          }
+        },
+        {
+          "name": "5.3 PUT (1/2) - alterar",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Teclado Mecânico RGB\",\n  \"description\": \"Teste de idempotência\",\n  \"price\": 399.90,\n  \"stock\": 25\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/products/{{idemId1}}"
+          }
+        },
+        {
+          "name": "5.4 PUT (2/2) - mesma requisição",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test('PUT é idempotente: mesmo id e mesmo estado', () => {",
+                  "  pm.expect(body.id).to.eql(Number(pm.collectionVariables.get('idemId1')));",
+                  "  pm.expect(body.name).to.eql('Teclado Mecânico RGB');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Teclado Mecânico RGB\",\n  \"description\": \"Teste de idempotência\",\n  \"price\": 399.90,\n  \"stock\": 25\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/products/{{idemId1}}"
+          }
+        },
+        {
+          "name": "5.5 DELETE (1/2) - excluir",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200 (hoje)', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/products/{{idemId1}}"
+          }
+        },
+        {
+          "name": "5.6 DELETE (2/2) - mesma requisição",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 500 (hoje)', () => pm.response.to.have.status(500));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/products/{{idemId1}}",
+            "description": "A resposta muda (erro), mas o ESTADO do servidor é o mesmo: DELETE é idempotente.\nIdeal: 404 (etapa 1.8)."
+          }
+        },
+        {
+          "name": "5.7 GET /products - conferir o estado final",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "const ids = pm.response.json().map(p => p.id);",
+                  "pm.test('O produto excluído não está na lista', () => pm.expect(ids).to.not.include(Number(pm.collectionVariables.get('idemId1'))));",
+                  "pm.test('O segundo POST continua existindo', () => pm.expect(ids).to.include(Number(pm.collectionVariables.get('idemId2'))));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/products"
+          }
+        }
+      ]
+    }
+  ]
+}
