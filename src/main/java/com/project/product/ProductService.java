@@ -1,6 +1,5 @@
 package com.project.product;
 
-
 import java.util.List;
 import java.util.NoSuchElementException;
 
@@ -11,7 +10,6 @@ public class ProductService {
 
     private final ProductRepository productRepository;
 
-
     public ProductService(ProductRepository productRepository) {
         this.productRepository = productRepository;
     }
@@ -21,15 +19,15 @@ public class ProductService {
     }
 
     public Product findById(Long id) {
-        return productRepository.findById(id).orElseThrow(() -> new NoSuchElementException("Product not found with ID: " + id));
+        return productRepository.findById(id)
+                .orElseThrow(() -> new NoSuchElementException("Product not found with ID: " + id));
     }
 
-    public Product create(Product product) {          
+    public Product create(Product product) {
 
-            if (product.getId() != null) {
-                throw new IllegalArgumentException("ID already in use: ");
-            }
-
+        if (product.getId() != null) {
+            throw new IllegalArgumentException("A new product must not have an ID, but received ID: " + product.getId());
+        }
 
         return productRepository.save(product);
     }
@@ -46,16 +44,15 @@ public class ProductService {
         return productRepository.save(existingProduct);
     }
 
-    
     public void delete(Long productId) {
 
         boolean productExists = productRepository.existsById(productId);
 
-            if (!productExists) {
-                throw new NoSuchElementException("Product not found with ID: " + productId);
-            }
+        if (!productExists) {
+            throw new NoSuchElementException("Product not found with ID: " + productId);
+        }
 
         productRepository.deleteById(productId);
-}
+    }
 
 }
