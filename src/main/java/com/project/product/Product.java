@@ -25,7 +25,7 @@ public class Product {
     private Long id;
 
     @NotBlank(message = "Name can't be blank")
-    @Size(min=3, max = 100, message = "Name must have between 3 and 100 characters")
+    @Size(min = 3, max = 100, message = "Name must have between 3 and 100 characters")
     @Column(nullable = false, length = 100)
     private String name;
 
@@ -41,13 +41,7 @@ public class Product {
 
     @NotNull(message = "Stock can't be null")
     @PositiveOrZero(message = "Stock can't be negative")
-    @Column(
-        nullable = false,
-        check = @CheckConstraint(
-            name = "ck_products_stock_non_negative",
-            constraint = "stock >= 0"
-        )
-    )
+    @Column(nullable = false, check = @CheckConstraint(name = "ck_products_stock_non_negative", constraint = "stock >= 0"))
     private Integer stock;
 
     protected Product() {
@@ -96,16 +90,14 @@ public class Product {
         this.stock = stock;
     }
 
-    
-
     @Override
     public String toString() {
-    return "Product{" +
-            "id=" + id +
-            ", name='" + name + '\'' +
-            ", description='" + description + '\'' +
-            ", price=" + price +
-            ", stock=" + stock +
-            '}';
-}
+        return "Product{" +
+                "id=" + id +
+                ", name='" + name + '\'' +
+                ", description='" + description + '\'' +
+                ", price=" + price +
+                ", stock=" + stock +
+                '}';
+    }
 }

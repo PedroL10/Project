@@ -11,43 +11,39 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-
-
-@RestController 
+@RestController
 @RequestMapping("/products")
-public class ProductController {    
+public class ProductController {
 
-     private final ProductService productService;
+    private final ProductService productService;
 
-     public ProductController(ProductService productService) {
+    public ProductController(ProductService productService) {
         this.productService = productService;
     }
 
-
-    @GetMapping 
-    public List<Product> getAll(){
-       return productService.getAll();
+    @GetMapping
+    public List<Product> getAll() {
+        return productService.getAll();
     }
 
-   
     @GetMapping("/{id}")
-    public Product findById(@PathVariable  Long id){
+    public Product findById(@PathVariable Long id) {
         return productService.findById(id);
     }
 
     @PostMapping
-    public Product create(@RequestBody Product product) {        
-        return productService.create(product);        
-        
+    public Product create(@RequestBody Product product) {
+        return productService.create(product);
+
     }
-    
+
     @PutMapping("/{id}")
     public Product update(@PathVariable Long id, @RequestBody Product product) {
-        return productService.update(id, product);  
+        return productService.update(id, product);
     }
 
     @DeleteMapping("/{id}")
-    public void delete(@PathVariable Long id){
+    public void delete(@PathVariable Long id) {
         productService.delete(id);
     }
 
