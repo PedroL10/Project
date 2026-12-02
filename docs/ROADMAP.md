@@ -30,7 +30,7 @@ Cada etapa tem uma **❓ pergunta-chave**: se você consegue respondê-la com as
   - ❓ Se amanhã a mesma regra precisar rodar num consumidor de fila, onde ela deveria estar?
 - [x] **1.4** **Controller** `ProductController`: `GET /products`, `GET /products/{id}`, `POST`, `PUT`, `DELETE`
   - ❓ Qual a diferença entre `PUT` e `PATCH`? E entre `@PathVariable` e `@RequestParam`?
-- [ ] **1.5** Testar tudo manualmente (Postman/Insomnia/curl)
+- [x] **1.5** Testar tudo manualmente (Postman/Insomnia/curl)
   - ❓ O que é idempotência e quais desses métodos HTTP são idempotentes?
 - [ ] **1.6** **DTOs** `ProductRequest` / `ProductResponse`: por que não expor a entidade
   - ❓ Por que o request não deve ter o campo `id`?
@@ -216,8 +216,8 @@ Cada etapa tem uma **❓ pergunta-chave**: se você consegue respondê-la com as
 
 > Atualizar ao fim de cada sessão de estudo.
 
-- **Etapa atual:** 1.5
-- **Última sessão:** 2026-12-01 — etapas 1.3 (`ProductService`) e 1.4 (`ProductController`) concluídas; aprendizados de 1.1 a 1.4 em `docs/aprendizados/`
+- **Etapa atual:** 1.6
+- **Última sessão:** 2026-12-01 — etapas 1.3 a 1.5 concluídas (service, controller e testes manuais com a coleção `docs/api/products.postman_collection.json`); aprendizados de 1.1 a 1.5 em `docs/aprendizados/`
 - **Dúvidas pendentes / pontos para retomar:**
   - Fronteiras entre features (`Order` → `Product` pela API pública, não pelo repository): retomar quando o `Order` for criado (Módulo 3)
   - Bean Validation está na entidade: rever na etapa 1.7 para não duplicar regras com o DTO
